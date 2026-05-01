@@ -2,54 +2,27 @@ package main
 
 import (
 	"log"
-	"net/http"
-	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
-	// Create a Gin router with default middleware (logger and recovery)
+	initDefaultAlbums()
+	initDefaultUsers()
+
 	router := gin.Default()
 
-	router.GET("/user/:name", func(c *gin.Context) {
-		name := c.Param("name")
-		c.String(http.StatusOK, "Hello %s", name)
-	})
+	router.POST("/register", Register)
+	router.GET("/login", Login)
+	router.GET("/logout", Logout)
 
-	router.GET("/login", func(c *gin.Context) {
-		Login(c)
-	})
+	router.GET("/albums", GetAlbums)
+	router.GET("/albums/:id", GetAlbumById)
+	router.POST("/createAlbum", CreateAlbum)
 
-	router.GET("/logout", func(c *gin.Context) {
-		Logout(c)
-	})
+	router.GET("/status", GetStatus)
 
-	router.GET("/albums", func(c *gin.Context) {
-		GetAlbums(c)
-	})
-
-	router.GET("/albums/:id", func(c *gin.Context) {
-		id := c.Param("id")
-		newId, err := strconv.Atoi(id)
-		if err != nil {
-			c.String(http.StatusBadRequest, "Invalid ID")
-			return
-		}
-		GetAlbumById(c, newId)
-	})
-
-	router.POST("/createAlbum", func(c *gin.Context) {
-		CreateAlbum(c)
-	})
-
-	router.GET("/status", func(c *gin.Context) {
-		GetStatus(c)
-	})
-
-	// Start server on port 8080 (default)
-	// Server will listen on 0.0.0.0:8080 (localhost:8080 on Windows)
-	if err := router.Run(); err != nil {
-		log.Fatalf("failed to run server: %v", err)
+	if err := router.Run(":8080"); err != nil {
+		log.Fatalf("failed to start server: %v", err)
 	}
 }

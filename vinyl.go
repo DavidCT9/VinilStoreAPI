@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"sync"
 )
 
@@ -16,15 +17,22 @@ var (
 	mu     sync.RWMutex
 )
 
-func createVinyl(id int, title string, artist string, price float64) {
+func createVinyl(id int, title string, artist string, price float64) (Vinyl, error) {
 	mu.Lock()
 	defer mu.Unlock()
-	v := new(Vinyl)
-	v.Id = id
-	v.Title = title
-	v.Artist = artist
-	v.Price = price
-	vinyls[id] = *v
+	if _, exists := vinyls[id]; exists {
+		return Vinyl{}, fmt.Errorf("album with id %d already exists, use a unique id", id)
+	}
+
+	v := Vinyl{
+		Id:     id,
+		Title:  title,
+		Artist: artist,
+		Price:  price,
+	}
+	vinyls[id] = v
+
+	return v, nil
 }
 
 func getVinyl(id int) (Vinyl, bool) {
@@ -44,4 +52,10 @@ func getAllVinyls() []Vinyl {
 		vinylsArray = append(vinylsArray, vinyl)
 	}
 	return vinylsArray
+}
+
+func initDefaultAlbums() {
+	createVinyl(1, "Blue Train", "John Coltrane", 56.99)
+	createVinyl(2, "Time Out", "Dave Brubeck", 37.99)
+	createVinyl(3, "Flying Beagle", "Himiko Kikuchi", 69.99)
 }
